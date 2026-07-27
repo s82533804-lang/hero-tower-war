@@ -1,3 +1,29 @@
+function setLoadingDisplay() {
+    // Loading splash scene
+    var splash = document.getElementById('splash');
+    var progressBar = splash.querySelector('.progress-bar span');
+    var onProgress = function (finish, total) {
+        var percent = 100 * finish / total;
+        if (progressBar) {
+            progressBar.style.width = percent.toFixed(2) + '%';
+        }
+    };
+    if (splash) {
+        splash.style.display = 'block';
+    }
+    if (progressBar) {
+        progressBar.style.width = '0%';
+    }
+
+    cc.director.once(cc.Director.EVENT_AFTER_SCENE_LAUNCH, function () {
+        if (splash) {
+            splash.style.display = 'none';
+        }
+    });
+
+    return onProgress;
+}
+
 window.boot = function () {
     var settings = window._CCSettings;
     window._CCSettings = undefined;
@@ -6,23 +32,6 @@ window.boot = function () {
     var RESOURCES = cc.AssetManager.BuiltinBundleName.RESOURCES;
     var INTERNAL = cc.AssetManager.BuiltinBundleName.INTERNAL;
     var MAIN = cc.AssetManager.BuiltinBundleName.MAIN;
-    function setLoadingDisplay() {
-        // Loading splash scene
-        var splash = document.getElementById('splash');
-        var progressBar = splash.querySelector('.progress-bar span');
-        onProgress = function (finish, total) {
-            var percent = 100 * finish / total;
-            if (progressBar) {
-                progressBar.style.width = percent.toFixed(2) + '%';
-            }
-        };
-        splash.style.display = 'block';
-        progressBar.style.width = '0%';
-
-        cc.director.once(cc.Director.EVENT_AFTER_SCENE_LAUNCH, function () {
-            splash.style.display = 'none';
-        });
-    }
 
     var onStart = function () {
 
@@ -30,7 +39,7 @@ window.boot = function () {
         cc.view.resizeWithBrowserSize(true);
 
         if (cc.sys.isBrowser) {
-            setLoadingDisplay();
+            onProgress = setLoadingDisplay();
         }
 
         if (cc.sys.isMobile) {
@@ -141,4 +150,8 @@ if (window.jsb) {
 
     cc.macro.CLEANUP_IMAGE_CACHE = true;
     window.boot();
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { setLoadingDisplay: setLoadingDisplay };
 }
